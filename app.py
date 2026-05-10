@@ -1,5 +1,6 @@
 import streamlit as st
 import random
+import pandas as pd
 
 st.set_page_config(page_title="AI Career Predictor", page_icon="🚀", layout="wide")
 
@@ -148,3 +149,32 @@ if st.button("🔍 Predict My Career"):
     st.write(scores)
 
     st.balloons()
+
+    # ===============================
+    # GRAPH + CONFIDENCE LEVEL ADDED
+    # ===============================
+
+    df = pd.DataFrame({
+        "Career": list(scores.keys()),
+        "Score": list(scores.values())
+    })
+
+    st.subheader("📊 Career Prediction Graph")
+    st.bar_chart(df.set_index("Career"))
+
+    sorted_scores = sorted(scores.values(), reverse=True)
+    highest = sorted_scores[0]
+    second_highest = sorted_scores[1]
+
+    confidence = ((highest - second_highest) / highest) * 100
+
+    st.subheader("🎯 Confidence Level")
+
+    if confidence > 40:
+        st.success(f"High Confidence: {round(confidence,2)}%")
+    elif confidence > 20:
+        st.warning(f"Moderate Confidence: {round(confidence,2)}%")
+    else:
+        st.error(f"Low Confidence: {round(confidence,2)}%")
+
+    st.progress(int(min(confidence, 100)))
